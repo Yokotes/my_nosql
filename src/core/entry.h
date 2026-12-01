@@ -18,19 +18,12 @@ typedef struct {
 
 typedef struct {
 	EntryBucket buckets[TABLE_CAPACITY];
-	unsigned int count;
 } EntryHashTable;
 
-// Private functions
-unsigned int get_table_index(const char *key);
-
-int bucket_insert(EntryBucket *bucket, const char *key, const void *data, size_t size);
-
-Entry *bucket_find_entry(EntryBucket *bucket, const char *key);
-
-// Public API
 int entry_table_set(const char *key, const void *data, size_t size);
 
 Entry *entry_table_get(const char *key);
 
 int entry_table_remove(const char *key);
+
+void entry_table_dump();
