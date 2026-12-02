@@ -1,14 +1,18 @@
 #pragma once
-#include <stddef.h>
 
 #define TABLE_CAPACITY 10000
 #define BUCKET_CAPACITY 10
 #define DEF_SEED 1
 
+typedef enum {
+	T_NUMBER,
+	T_STRING,
+} DataType;
+
 typedef struct {
 	const char *key;
 	const void *data; 
-	size_t size;
+	DataType data_type;
 } Entry;
 
 typedef struct {
@@ -20,7 +24,7 @@ typedef struct {
 	EntryBucket buckets[TABLE_CAPACITY];
 } EntryHashTable;
 
-int entry_table_set(const char *key, const void *data, size_t size);
+int entry_table_set(const char *key, const void *data, DataType data_type);
 
 Entry *entry_table_get(const char *key);
 

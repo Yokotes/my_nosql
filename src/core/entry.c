@@ -7,11 +7,13 @@ EntryHashTable entry_table = {0};
 
 // Private functions
 EntryBucket *find_bucket(const char *key) {
-	char buf[128];	
+	char buf[128] = {0};	
+	unsigned int index;
 
 	MurmurHash3_x64_128(key, strlen(key), DEF_SEED, buf);
+	index = (unsigned int)(*buf) % TABLE_CAPACITY;
 
-	return &entry_table.buckets[(int)(*buf) % TABLE_CAPACITY];
+	return &entry_table.buckets[index];
 }
 
 Entry *bucket_find_entry(EntryBucket *bucket, const char *key) {
@@ -22,14 +24,14 @@ Entry *bucket_find_entry(EntryBucket *bucket, const char *key) {
 	return NULL;
 }
 
-int bucket_insert(EntryBucket *bucket, const char *key, const void *data, size_t size) {
+int bucket_insert(EntryBucket *bucket, const char *key, const void *data, DataType data_type) {
 	if (bucket->count == BUCKET_CAPACITY) return -1;
 
 	// "Entry already exists" case
 	Entry *entry;
 	if ((entry = bucket_find_entry(bucket, key)) != NULL) {
 		entry->data = data;
-		entry->size = size;
+		entry->data_type = data_type;
 
 		return 0;
 	}
@@ -37,7 +39,7 @@ int bucket_insert(EntryBucket *bucket, const char *key, const void *data, size_t
 	// "New entry" case
 	bucket->entries[bucket->count].key = key;
 	bucket->entries[bucket->count].data = data;
-	bucket->entries[bucket->count].size = size;
+	bucket->entries[bucket->count].data_type = data_type;
 
 	bucket->count++;
 
@@ -45,10 +47,10 @@ int bucket_insert(EntryBucket *bucket, const char *key, const void *data, size_t
 }
 
 // Publuc API
-int entry_table_set(const char *key, const void *data, size_t size) {
+int entry_table_set(const char *key, const void *data, DataType data_type) {
 	EntryBucket *bucket = find_bucket(key);	
 
-	return bucket_insert(bucket, key, data, size);
+	return bucket_insert(bucket, key, data, data_type);
 }
  
 Entry *entry_table_get(const char *key) {	
@@ -58,13 +60,17 @@ Entry *entry_table_get(const char *key) {
 }
 
 void entry_table_dump() {
-	for (unsigned int row = 0; row < TABLE_CAPACITY; row++) {
-		printf("Row: %d, Buckets: [", row);
-		
-		for (unsigned int col = 0; col < entry_table.buckets[row].count; col++) {
-			printf("%s, ", entry_table.buckets[row].entries[col].key);
+	for (unsigned int i = 0; i < TABLE_CAPACITY; i++) {
+		EntryBucket *bucket = &entry_table.buckets[i];
+
+		if (bucket->count == 0) continue;
+
+		printf("Bucket %d: [", i);
+ 
+		for (unsigned int j = 0; j < bucket->count; j++) {
+			printf("%s, ", bucket->entries[j].key);
 		}
-		
+
 		printf("]\n");
 	}
 }
