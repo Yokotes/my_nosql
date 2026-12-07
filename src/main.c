@@ -1,23 +1,21 @@
 #include <stdio.h>
-#include "common/byte_buffer.h"
+#include "core/hashmap.h"
 
 int main(void) {
-	Byte_Buffer bb;
-	char *hello_ptr, *some_ptr;
-	int *not_char_ptr;
-	int rand_int = 256;
+	Hash_Map hm;
+	int a = 15;
+	double d = 1.25;
+	char c = 'h';
 
-	byte_buffer_init(&bb);
-	
-	hello_ptr = (char *)byte_buffer_write(&bb, "Hello World!", 13);
-	some_ptr = (char *)byte_buffer_write(&bb, "Some string data", 17);
-	not_char_ptr = (int *)byte_buffer_write(&bb, &rand_int, sizeof(int));
+	hash_map_create(&hm);
 
-	printf("%s\n", hello_ptr);
-	printf("%s\n", some_ptr);
-	printf("%d\n", *not_char_ptr);
+	hash_map_set(&hm, "a", &a, T_INT);
+	hash_map_set(&hm, "d", &d, T_DOUBLE);
+	hash_map_set(&hm, "c", &c, T_CHAR);
 
-	byte_buffer_free(&bb);
+	// For some reason it prints invalid data, TODO
+	hash_map_dump(&hm);
 
+	hash_map_destroy(&hm);
 	return 0;
 }	
