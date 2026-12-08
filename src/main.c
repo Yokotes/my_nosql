@@ -7,7 +7,7 @@ int main(void) {
 	double d = 1.25;
 	char c = 'h';
 
-	hash_map_create(&hm);
+	hash_map_init(&hm);
 
 	hash_map_set(&hm, "a", &a, T_INT);
 	hash_map_set(&hm, "d", &d, T_DOUBLE);

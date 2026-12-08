@@ -1,7 +1,7 @@
 CC=gcc
 CFLAGS=-Wextra -Wall -pedantic
 STD=--std=c99
-CORE_FILES=src/core/murmur3.c src/core/hashmap.c
+CORE_FILES=src/core/murmur3.c src/core/key_storage.c src/core/entry.c src/core/hashmap.c 
 COMMON_FILES=src/common/byte_buffer.c
 
 main: src/main.c
