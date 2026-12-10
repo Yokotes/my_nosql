@@ -13,12 +13,14 @@ int main(void) {
   hash_map_set(&hm, "d", &d, T_DOUBLE);
   hash_map_set(&hm, "c", &c, T_CHAR);
 
-//  hash_map_remove(&hm, "a");
+  hash_map_dump(&hm);
+  
+  hash_map_remove(&hm, "a");
+
+  printf("\n");
 
   hash_map_dump(&hm);
   
-//  printf("Key_Storage: %s\n", hm.key_storage.data);
-
   hash_map_destroy(&hm);
   return 0;
 } 

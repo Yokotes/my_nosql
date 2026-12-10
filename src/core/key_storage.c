@@ -3,23 +3,7 @@
 #include <stdlib.h>
 #include "key_storage.h"
 
-void key_storage_init(Key_Storage *ks) {
-  if ((ks->data = malloc(KEY_STORAGE_CAP)) == NULL) {
-    printf("key_storage_init: Cannot allocate memory!\n");
-    exit(1);
-  }
-  ks->capacity = KEY_STORAGE_CAP;
-  ks->used = 0;
-}
-
-void key_storage_free(Key_Storage *ks) {
-  free(ks->data);
-
-  ks->data = NULL;
-  ks->used = 0;
-  ks->capacity = 0;
-}
-
+// Private things
 int key_storage_realloc(Key_Storage *ks, size_t new_cap) {
   if (ks == NULL || ks-> data == NULL) return -1;
 
@@ -31,6 +15,16 @@ int key_storage_realloc(Key_Storage *ks, size_t new_cap) {
   ks->capacity = new_cap;
 
   return 0;
+}
+
+// Public API
+void key_storage_init(Key_Storage *ks) {
+  if ((ks->data = malloc(KEY_STORAGE_CAP)) == NULL) {
+    printf("key_storage_init: Cannot allocate memory!\n");
+    exit(1);
+  }
+  ks->capacity = KEY_STORAGE_CAP;
+  ks->used = 0;
 }
 
 char *key_storage_write(Key_Storage *ks, const char *key) {
@@ -53,13 +47,10 @@ char *key_storage_write(Key_Storage *ks, const char *key) {
   return new_key_ptr;
 }
 
-void key_storage_remove(Key_Storage *ks, char *key) {
-  size_t len = strlen(key) + 1;
-  size_t new_used = ks->used - len;
-  size_t zeros = ks->capacity - new_used;  
+void key_storage_free(Key_Storage *ks) {
+  free(ks->data);
 
-  strncpy(key, key + len, new_used);
-  memset(&ks->data[new_used], 0, zeros);
-
-  ks->used = new_used;
+  ks->data = NULL;
+  ks->used = 0;
+  ks->capacity = 0;
 }
