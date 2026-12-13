@@ -1,11 +1,26 @@
-#pragma once
+#ifndef HM_INDEX_H
+#define HM_INDEX_H
 
 #include <stddef.h>
-#include "chunk.h"
+#include "data_storage/chunk.h"
 
 #define HASH_MAP_MIN_SIZE 5
 #define BUCKET_SIZE 10
 #define SEED 1
+
+#define CALC_LOAD_FACTOR(hm_index) ((double)(hm_index)->stored / ((hm_index)->capacity * BUCKET_SIZE))
+
+#define IS_PTR_IN_RANGE(ptr, range_ptr) ((void *)(ptr) < (void *)(range_ptr))
+
+#define FOREACH_ENTRY(bucket, entry)                            \
+  for((entry) = &(bucket)->entries[0];                          \
+    IS_PTR_IN_RANGE(entry, (bucket)->entries + (bucket)->count);\
+    (entry)++)
+
+#define FOREACH_BUCKET(hm_index, bucket)                                  \
+  for((bucket) = (hm_index)->buckets;                                     \
+      IS_PTR_IN_RANGE(bucket, (hm_index)->buckets + (hm_index)->capacity);\
+      (bucket)++)
 
 typedef struct {
   const char *key;
@@ -37,3 +52,5 @@ void hm_index_remove(Hash_Map_Index *, const char *);
 void hm_index_free(Hash_Map_Index *);
 
 void hm_index_dump(Hash_Map_Index *);
+
+#endif // HM_INDEX_H

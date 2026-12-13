@@ -1,16 +1,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "murmur3.h"
+#include "hash/murmur3.h"
 #include "hm_index.h"
-
-#define CALC_LOAD_FACTOR(hm_index) ((double)(hm_index)->stored / ((hm_index)->capacity * BUCKET_SIZE))
-
-// TODO: Fix macro; I dont know why itsnt working;
-#define FOREACH_ENTRY(bucket, entry) for(size_t i = 0; i < (bucket)->count; (entry) = &((bucket)->entries[i]), i++)
-
-// TODO: I guess this too...
-#define FOREACH_BUCKET(hm_index, bucket) for(size_t i = 0; i < (hm_index)->capacity; (bucket) = &(hm_index)->buckets[i++])
 
 // Private things
 unsigned int find_index(const char *key, size_t cap) {
@@ -83,15 +75,9 @@ Entry *hm_index_get(Hash_Map_Index *hm_index, const char *key) {
   Bucket *b = hm_index_find_bucket(hm_index, key);
   Entry *entry;
   
-  for (size_t i = 0; i < b->count; i++) {
-    entry = &b->entries[i];
-
+  FOREACH_ENTRY(b, entry) {
     if (strcmp(entry->key, key) == 0) return entry;
   }
-
-  //FOREACH_ENTRY(b, entry) {
-    //if (strcmp(entry->key, key) == 0) return entry;
-  //}
 
   return NULL;
 }
@@ -132,11 +118,10 @@ void hm_index_append(Hash_Map_Index *hm_index, const char *key, Cons_Chunk *valu
 void hm_index_remove(Hash_Map_Index *hm_index, const char *key) {
   Bucket *b = hm_index_find_bucket(hm_index, key);
   Entry *entry = NULL;
-  size_t index;
+  size_t index = 0;
 
   FOREACH_ENTRY(b, entry) { 
-    index = i;
-    
+    index++;
     if (strcmp(entry->key, key) == 0) break;
   }
 

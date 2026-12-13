@@ -1,5 +1,5 @@
-#include "chunk.h"
-#include "data_storage.h"
+#include "data_storage/chunk.h"
+#include "data_storage/data_storage.h"
 #include "hm_index.h"
 #include "hm.h"
 

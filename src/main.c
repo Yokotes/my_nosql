@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "core/hm.h"
+#include "core/debug.h"
 
 int main(void) {
   Hash_Map hm;
@@ -13,9 +14,9 @@ int main(void) {
   hm_set(&hm, "d", &d, T_DOUBLE);
   hm_set(&hm, "c", &c, T_CHAR);
 
-  Entry *entry = hm_get(&hm, "a");
+//  Entry *entry = hm_get(&hm, "a");
 
-  printf("Entry with key %s and value %lld \n", entry->key, entry->value->data.i_val);
+  hm_dump(&hm);
   
   hm_free(&hm);
 
