@@ -15,6 +15,8 @@ Entry *hm_get(Hash_Map *, const char *);
 
 void hm_set(Hash_Map *, const char *, void *data, Value_Type);
 
+void hm_remove(Hash_Map *, const char *);
+
 void hm_free(Hash_Map *);
 
 #endif // HM_H

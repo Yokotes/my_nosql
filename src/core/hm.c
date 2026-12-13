@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <stdio.h>
 #include "data_storage/chunk.h"
 #include "data_storage/data_storage.h"
 #include "hm_index.h"
@@ -28,6 +30,18 @@ void hm_set(Hash_Map *hm, const char *key, void *data, Value_Type type) {
     hm_index_set(&hm->hm_index, entry->key, data_ptr); 
     ds_remove_cons_value(&hm->ds, entry->value);
   }
+}
+
+void hm_remove(Hash_Map *hm, const char *key) {
+  Entry *entry = hm_get(hm, key);
+
+  if (entry == NULL) {
+    printf("hm_remove: Entry with \"%s\" key not found!\n", key);
+    exit(1);
+  }
+
+  ds_remove_cons_value(&hm->ds, entry->value);
+  hm_index_remove(&hm->hm_index, key);
 }
 
 void hm_free(Hash_Map *hm) {

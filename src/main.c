@@ -14,10 +14,12 @@ int main(void) {
   hm_set(&hm, "d", &d, T_DOUBLE);
   hm_set(&hm, "c", &c, T_CHAR);
 
-//  Entry *entry = hm_get(&hm, "a");
-
   hm_dump(&hm);
+
+  hm_remove(&hm, "c");
   
+  hm_dump(&hm);
+
   hm_free(&hm);
 
   return 0;
