@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "core/hashmap.h"
+#include "core/hm.h"
 
 int main(void) {
   Hash_Map hm;
@@ -7,20 +7,17 @@ int main(void) {
   double d = 1.25;
   char c = 'h';
 
-  hash_map_init(&hm);
+  hm_init(&hm);
 
-  hash_map_set(&hm, "a", &a, T_INT);
-  hash_map_set(&hm, "d", &d, T_DOUBLE);
-  hash_map_set(&hm, "c", &c, T_CHAR);
+  hm_set(&hm, "a", &a, T_INT);
+  hm_set(&hm, "d", &d, T_DOUBLE);
+  hm_set(&hm, "c", &c, T_CHAR);
 
-  hash_map_dump(&hm);
+  Entry *entry = hm_get(&hm, "a");
+
+  printf("Entry with key %s and value %lld \n", entry->key, entry->value->data.i_val);
   
-  hash_map_remove(&hm, "a");
+  hm_free(&hm);
 
-  printf("\n");
-
-  hash_map_dump(&hm);
-  
-  hash_map_destroy(&hm);
   return 0;
 } 

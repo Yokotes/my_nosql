@@ -10,7 +10,7 @@ typedef struct {
 
 void hm_init(Hash_Map *); 
 
-Entry hm_get(Hash_Map *, const char *);
+Entry *hm_get(Hash_Map *, const char *);
 
 void hm_set(Hash_Map *, const char *, void *data, Value_Type);
 

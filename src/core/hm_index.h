@@ -8,7 +8,7 @@
 #define SEED 1
 
 typedef struct {
-  char *key;
+  const char *key;
   Cons_Chunk *value;
 } Entry;
 
