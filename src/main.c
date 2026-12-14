@@ -1,26 +1,56 @@
 #include <stdio.h>
-#include "core/hm.h"
+#include "core/hashmap.h"
+#include "core/hashmap_array.h"
 #include "core/debug.h"
 
 int main(void) {
   Hash_Map hm;
-  int a = 15;
-  double d = 1.25;
-  char c = 'h';
+  Entry entry;
 
-  hm_init(&hm);
+  hashmap_init(&hm);
 
-  hm_set(&hm, "a", &a, T_INT);
-  hm_set(&hm, "d", &d, T_DOUBLE);
-  hm_set(&hm, "c", &c, T_CHAR);
+  // Pushing data to array;
+  hashmap_array_push(&hm, "first elem");
+  hashmap_array_push(&hm, "second elem");
+  hashmap_array_push(&hm, "third elem");
+  hashmap_array_push(&hm, "fourth elem");
 
-  hm_dump(&hm);
-
-  hm_remove(&hm, "c");
+  hashmap_dump(&hm);
+  printf("\n");
   
-  hm_dump(&hm);
+  // TODO: For some reason it isnt working;
+  // Unshifting some elements;
+//  hashmap_array_unshift(&hm, "unshifted");
+//  hashmap_array_unshift(&hm, "another unshifted");
 
-  hm_free(&hm);
+//  hashmap_dump(&hm);
+//  printf("\n");
+
+  // Poping element;
+  entry = hashmap_array_pop(&hm);
+  printf("Popped elem: %s => %s\n", entry.key, entry.value);
+  hashmap_dump(&hm);
+  printf("\n");
+
+  // TODO: Also not working;
+  // Shifting element;
+//  entry = hashmap_array_shift(&hm);
+//  printf("Shifted elem: %s => %s\n", entry.key, entry.value);
+//  hashmap_dump(&hm);
+//  printf("\n");
+
+  // TODO: Here too;
+  // Getting element by index;
+//  entry = hashmap_array_at(&hm, 0);
+//  printf("Getted elem: %s => %s\n", entry.key, entry.value);
+//  printf("\n");
+
+  // Clearing array;
+  hashmap_array_clear(&hm);
+  hashmap_dump(&hm);
+  printf("\n");
+
+  hashmap_free(&hm);
 
   return 0;
 } 

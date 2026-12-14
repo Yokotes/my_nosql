@@ -1,7 +1,7 @@
-CC=gcc
-CFLAGS=-Wextra -Wall -pedantic
+CC=cc
+CFLAGS=-Wextra -Wall 
 STD=--std=c99
-CORE_FILES=src/core/hash/murmur3.c src/core/data_storage/chunk.c src/core/data_storage/key_storage.c src/core/data_storage/data_storage.c src/core/hm_index.c src/core/hm.c 
+CORE_FILES=src/core/hash/murmur3.c src/core/hashmap.c src/core/hashmap_array.c
 
 main: src/main.c
-	${CC} ${CFLAGS} ${STD} ${CORE_FILES} src/main.c -o ./build/my_nosql 
+	${CC} ${CFLAGS} ${STD} ${CORE_FILES} -g src/main.c -o ./build/my_nosql 
