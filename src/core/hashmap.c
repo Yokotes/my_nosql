@@ -52,7 +52,7 @@ void hashmap_init(Hash_Map *hm) {
   }
 }
 
-Entry *hashmap_get_value(Hash_Map *hm, const char *key) {
+Entry *hashmap_get_entry(Hash_Map *hm, const char *key) {
   Bucket *bucket;
   Entry *entry;
   size_t index = hashmap_get_index(hm, key);
@@ -68,16 +68,16 @@ Entry *hashmap_get_value(Hash_Map *hm, const char *key) {
 
 void hashmap_set_value(Hash_Map *hm, const char *key, const char *value) {
   Bucket *bucket;
-  Entry *entry = hashmap_get_value(hm, key); 
+  Entry *entry = hashmap_get_entry(hm, key); 
   size_t index;
 
   if (strlen(key) > KEY_SIZE - 1) {
-    printf("hashmap_set: key size is larger than %d - 1 terminating null byte\n", KEY_SIZE);
+    printf("hashmap_set_value: key size is larger than %d - 1 terminating null byte\n", KEY_SIZE);
     exit(1);
   }
   
   if (strlen(value) > VALUE_SIZE - 1) {
-    printf("hashmap_set: value size is larger than %d - 1 terminating null byte\n", VALUE_SIZE);
+    printf("hashmap_set_value: value size is larger than %d - 1 terminating null byte\n", VALUE_SIZE);
     exit(1);
   } 
 
@@ -88,12 +88,12 @@ void hashmap_set_value(Hash_Map *hm, const char *key, const char *value) {
     entry = &bucket->entries[bucket->count++];
     
     strcpy(entry->key, key);
-    strcpy(entry->value, value);
+    strcpy(entry->value.data, value);
    
     entry->has_child = false;
     hm->stored++;
     
-    // If load factor is larger than 0.7 or one of buckets if full, resize hashmap
+    // If load factor is larger than 0.7 or one of buckets if full, resize hashmap;
     if (LOAD_FACTOR(hm) > 0.7 || bucket->count == BUCKET_SIZE)
       hashmap_resize(hm);  
     
@@ -101,17 +101,50 @@ void hashmap_set_value(Hash_Map *hm, const char *key, const char *value) {
   }
   
   // Change entry if it exists;
-  strcpy(entry->value, value);
   entry->has_child = false;
+  strcpy(entry->value.data, value);
 }
 
-void hashmap_remove_value(Hash_Map *hm, const char *key) {
+void hashmap_set_child(Hash_Map *hm, const char *key, Hash_Map *child) {
+  size_t index;
+  Bucket *bucket;
+  Entry *entry = hashmap_get_entry(hm, key);
+  
+  if (strlen(key) > KEY_SIZE - 1) {
+    printf("hashmap_set_child: key size is larger than %d - 1 terminating null byte\n", KEY_SIZE);
+    exit(1);
+  }
+  
+  if (entry == NULL) {
+    index = hashmap_get_index(hm, key);
+    bucket = &hm->buckets[index];
+    entry = &bucket->entries[bucket->count++];
+    
+    strcpy(entry->key, key);
+
+    entry->value.child = child;
+    entry->has_child = true;
+    hm->stored++;
+
+    // If load factor is larger than 0.7 or one of buckets if full, resize hashmap;
+    if (LOAD_FACTOR(hm) > 0.7 || bucket->count == BUCKET_SIZE)
+      hashmap_resize(hm);  
+    
+    return;
+  }
+
+  entry->value.child = child; 
+  entry->has_child = true;
+}
+
+// TODO: Free subhashmap when entry that contains it removed, or come up with something;
+void hashmap_remove_entry(Hash_Map *hm, const char *key) {
   size_t index = hashmap_get_index(hm, key);
   Bucket *bucket = &hm->buckets[index];
-  Entry *entry = hashmap_get_value(hm, key);
+  Entry *entry = hashmap_get_entry(hm, key);
 
   if (entry == NULL) {
-    printf("hashmap_remove_value: entry with key \"%s\" not found!\n", key);
+    printf("hashmap_remove_entry: entry with key \"%s\" not found!\n", key);
     exit(1);
   }
 
@@ -120,6 +153,7 @@ void hashmap_remove_value(Hash_Map *hm, const char *key) {
   
   memset(entry, 0, sizeof(*entry));
   bucket->count--;
+  hm->stored--;
 }
 
 void hashmap_free(Hash_Map *hm) {

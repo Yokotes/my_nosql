@@ -18,7 +18,11 @@ void hashmap_dump(Hash_Map *hm) {
 
   FOREACH_BUCKET(hm, bucket) {
     FOREACH_ENTRY(bucket, entry) {
-      printf("  %s => %s\n", entry->key, entry->value);
+      if (entry->has_child) {
+        printf("  %s => *ptr to hashmap %p*\n", entry->key, (void*)entry->value.child);
+        continue;
+      }
+      printf("  %s => %s\n", entry->key, entry->value.data);
     }
   }
 }

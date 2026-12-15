@@ -1,56 +1,43 @@
 #include <stdio.h>
 #include "core/hashmap.h"
-#include "core/hashmap_array.h"
 #include "core/debug.h"
+
+//void print_item(char *item, size_t index, size_t count) {
+  //(void)index;
+//
+  //printf("%s", item);
+  //
+  //if (index < count - 1) printf(", ");
+//}
+//
+//void print_array(Hash_Map *hm) {
+  //printf("[");
+  //hashmap_array_foreach(hm, &print_item);
+  //printf("]\n");
+//}
 
 int main(void) {
   Hash_Map hm;
-  Entry entry;
+  Hash_Map child_hm;
 
   hashmap_init(&hm);
+  hashmap_init(&child_hm);
 
-  // Pushing data to array;
-  hashmap_array_push(&hm, "first elem");
-  hashmap_array_push(&hm, "second elem");
-  hashmap_array_push(&hm, "third elem");
-  hashmap_array_push(&hm, "fourth elem");
-
-  hashmap_dump(&hm);
-  printf("\n");
+  hashmap_set_value(&hm, "user", "test");
+  hashmap_set_value(&hm, "password", "1111");
+  hashmap_set_child(&hm, "passport_info", &child_hm);
   
-  // TODO: For some reason it isnt working;
-  // Unshifting some elements;
-//  hashmap_array_unshift(&hm, "unshifted");
-//  hashmap_array_unshift(&hm, "another unshifted");
+  hashmap_set_value(&child_hm, "series", "7777");
+  hashmap_set_value(&child_hm, "number", "000 000");
 
-//  hashmap_dump(&hm);
-//  printf("\n");
-
-  // Poping element;
-  entry = hashmap_array_pop(&hm);
-  printf("Popped elem: %s => %s\n", entry.key, entry.value);
   hashmap_dump(&hm);
-  printf("\n");
+  hashmap_dump(&child_hm);
 
-  // TODO: Also not working;
-  // Shifting element;
-//  entry = hashmap_array_shift(&hm);
-//  printf("Shifted elem: %s => %s\n", entry.key, entry.value);
-//  hashmap_dump(&hm);
-//  printf("\n");
-
-  // TODO: Here too;
-  // Getting element by index;
-//  entry = hashmap_array_at(&hm, 0);
-//  printf("Getted elem: %s => %s\n", entry.key, entry.value);
-//  printf("\n");
-
-  // Clearing array;
-  hashmap_array_clear(&hm);
+  hashmap_remove_entry(&hm, "passport_info");
   hashmap_dump(&hm);
-  printf("\n");
 
   hashmap_free(&hm);
+  hashmap_free(&child_hm);
 
   return 0;
 } 
