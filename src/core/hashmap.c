@@ -148,7 +148,7 @@ void hashmap_remove_entry(Hash_Map *hm, const char *key) {
     exit(1);
   }
 
-  for (; IS_PTR_IN_RANGE(entry, bucket->entries + bucket->count); entry++)
+  for (; IS_PTR_IN_RANGE(entry, bucket->entries + bucket->count - 1); entry++)
     *entry = *(entry + 1);
   
   memset(entry, 0, sizeof(*entry));

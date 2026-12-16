@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "core/hashmap.h"
-#include "core/debug.h"
+#include "fs/json.h"
 
 //void print_item(char *item, size_t index, size_t count) {
   //(void)index;
@@ -30,11 +30,7 @@ int main(void) {
   hashmap_set_value(&child_hm, "series", "7777");
   hashmap_set_value(&child_hm, "number", "000 000");
 
-  hashmap_dump(&hm);
-  hashmap_dump(&child_hm);
-
-  hashmap_remove_entry(&hm, "passport_info");
-  hashmap_dump(&hm);
+  json_write_root(&hm);
 
   hashmap_free(&hm);
   hashmap_free(&child_hm);

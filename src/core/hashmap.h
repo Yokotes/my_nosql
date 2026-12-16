@@ -24,6 +24,8 @@
       IS_PTR_IN_RANGE(bucket, (hm)->buckets + (hm)->capacity);\
       (bucket)++)
 
+#define IS_LAST_ENTRY(bucket, entry) ((void *)(entry) == (void *)((bucket)->entries + (bucket)->count - 1))
+
 typedef struct Hash_Map_str Hash_Map;
 
 typedef union Value {
