@@ -16,19 +16,15 @@ void json_write_hashmap(Hash_Map *hm, FILE *file) {
   FOREACH_BUCKET(hm, bucket) {
     FOREACH_ENTRY(bucket, entry) {
       index++;
-
-      if (entry->has_child) {
-        fprintf(file, "\"%s\" : ", entry->key);
+      fprintf(file, "\"%s\" : ", entry->key);
+      
+      if (entry->has_child)
         json_write_hashmap(entry->value.child, file);
+      else 
+        fprintf(file, "\"%s\"", entry->value.data);
 
-        if ((size_t)index != hm->stored - 1) fputc(',', file); // If elem isnt last put leading comma after it;
-
-        continue;
-      }
-
-      fprintf(file, "\"%s\" : \"%s\"", entry->key, entry->value.data);
-
-      if ((size_t)index != hm->stored - 1) fputc(',', file); // If elem isnt last put leading comma after it;
+      // If elem isnt last put leading comma after it;
+      if ((size_t)index != hm->stored - 1) fputc(',', file); 
     }
   }
 
