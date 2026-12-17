@@ -7,7 +7,9 @@
 
 void hashmap_array_init(Hash_Map *);
 
-void hashmap_array_push(Hash_Map *, char *);
+void hashmap_array_push_value(Hash_Map *, char *);
+
+void hashmap_array_push_child(Hash_Map *, Hash_Map *);
 
 void hashmap_array_unshift(Hash_Map *, char *);
 

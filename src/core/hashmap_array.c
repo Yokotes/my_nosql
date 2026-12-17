@@ -30,18 +30,25 @@ Entry hashmap_array_at(Hash_Map *hm, size_t index) {
   return found;
 }
 
-void hashmap_array_push(Hash_Map *hm, char *value) {
+void hashmap_array_push_value(Hash_Map *hm, char *value) {
   char key[KEY_SIZE];
 
   INT_TO_CSTR(hm->stored, key);
   hashmap_set_value(hm, key, value);
 }
 
+void hashmap_array_push_child(Hash_Map *hm, Hash_Map *child) {
+  char key[KEY_SIZE];
+
+  INT_TO_CSTR(hm->stored, key);
+  hashmap_set_child(hm, key, child);
+}
+
 void hashmap_array_unshift(Hash_Map *hm, char *value) {
   char key[KEY_SIZE], prev_key[KEY_SIZE];
   Entry *entry;
   
-  hashmap_array_push(hm, "NULL");
+  hashmap_array_push_value(hm, "NULL");
 
   for (size_t i = hm->stored - 1; i > 0; i--) {
     INT_TO_CSTR(i - 1, key);

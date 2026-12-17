@@ -45,6 +45,7 @@ void hashmap_init(Hash_Map *hm) {
   hm->capacity = HASH_MAP_MIN_CAP;
   hm->stored = 0;
   hm->buckets = malloc(hm->capacity * sizeof(Bucket));
+  hm->is_array = false;
 
   if (hm->buckets == NULL) {
     printf("hashmap_init: cannot allocate memory for hashmap!\n");
