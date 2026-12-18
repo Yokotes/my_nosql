@@ -44,7 +44,8 @@ int main(void) {
   hashmap_array_push_value(&users, "friend");
   hashmap_array_push_child(&users, &someone);
 
-  json_write_root(&hm);
+  // json_write_root(&hm);
+  json_read_root(&hm);
 
   hashmap_free(&hm);
   hashmap_free(&child_hm);
