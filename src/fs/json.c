@@ -111,52 +111,86 @@ char *read_file_to_buffer(size_t *content_size) {
   return buf;
 }
 
+void json_parse_array(char *data, size_t *pos) {
+  (void)data;
+  (void)pos;
+
+  printf("Array reached!");
+  exit(1);
+}
+
+// TODO: Fix. Working only in first depth of hashmap;
+void json_parse_hashmap(char *data, size_t *pos) {
+  bool key_parsed = false, value_parsed = false, is_parsing = false;
+  String_View key = {0}, value = {0};
+
+  while(data[*pos] != '}') {
+    switch(data[*pos]) {
+      case '\"':
+        (*pos)++;
+        
+        // Simple state machine;
+        if (!key_parsed && !is_parsing) {
+          key.data = data + *pos;
+          is_parsing = true;
+        } else if (!key_parsed && is_parsing) {
+          is_parsing = false;
+          key_parsed = true;
+        } else if (key_parsed && !is_parsing) {
+          value.data = data + *pos;
+          is_parsing = true;
+        } else if (key_parsed && is_parsing) {
+          is_parsing = false;
+          value_parsed = true;
+        }
+
+        break;
+      case '{':
+        (*pos)++;
+
+        json_parse_hashmap(data+*pos, pos);
+        break;
+      case '[':
+        (*pos)++;
+
+        json_parse_array(data+*pos, pos);
+        break;
+      case ',':
+        (*pos)++;
+
+        printf(SV_Format":", SV_Args(key));
+        printf(SV_Format"\n", SV_Args(value));
+
+        key_parsed = false;
+        value_parsed = false;
+
+        memset(&key, 0, sizeof(key));
+        memset(&value, 0, sizeof(value));
+        break;
+      default:
+        if (!key_parsed && is_parsing) key.count++;
+        else if (key_parsed && !value_parsed && is_parsing) value.count++;
+        
+        (*pos)++;
+        break;
+    }
+  }
+
+  printf(SV_Format":", SV_Args(key));
+  printf(SV_Format"\n", SV_Args(value));
+}
+
 void json_read_root(Hash_Map *root) {
   char *buf = NULL;
-  size_t content_size;
-  String_View content = {0};
-  bool is_key_parsed = false, is_value_parsed = true, is_inside_hashmap = false, is_inside_array = false;
+  size_t content_size, pos = 1;
   
   (void) root;
   
   buf = read_file_to_buffer(&content_size);
-  content.data = buf;
-  content.count = content_size;
-  printf(SV_Format"\n", SV_Args(content));
 
-  // Starting from 1 to skip first '{';
-  // TODO: Working not well;
-  for (size_t i = 1; i < content.count; i++) {
-    String_View src = { .data = content.data + i + 1, .count = content.count - i - 1};
+  printf("%s\n", buf);
 
-    if (content.data[i] == '\"' && !is_inside_hashmap && !is_inside_array) {
-      // Key case;
-      if (!is_key_parsed && is_value_parsed) {
-        String_View key = string_view_chop_until(src, '\"');
-
-        is_key_parsed = true;
-        is_value_parsed = false;
-        i += key.count + 1;
-
-        printf(SV_Format": ", SV_Args(key));
-        continue;
-      }
-      // Value case;
-      if (!is_value_parsed) {
-        String_View str_value = string_view_chop_until(src, '\"');
-
-        is_value_parsed = true;
-        is_key_parsed = false;
-        i += str_value.count + 1;
-
-        printf(SV_Format"\n", SV_Args(str_value));
-        continue;
-      }
-    } else if (content.data[i] == '{') is_inside_hashmap = true;
-      else if (content.data[i] == '}') is_inside_hashmap = false;
-      else if (content.data[i] == '[') is_inside_array = true;
-      else if (content.data[i] == ']') is_inside_array = false;
-  }
+  json_parse_hashmap(buf, &pos);
 
   free(buf);
 }

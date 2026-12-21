@@ -6,4 +6,4 @@ FS_FILES=src/fs/json.c
 COMMON_FILES=src/common/string_view.c
 
 main: src/main.c
-	${CC} ${CFLAGS} ${STD} ${CORE_FILES} ${FS_FILES} ${COMMON_FILES} src/main.c -o ./build/my_nosql 
+	${CC} ${CFLAGS} ${STD} ${CORE_FILES} ${FS_FILES} ${COMMON_FILES} -ggdb src/main.c -o ./build/my_nosql 

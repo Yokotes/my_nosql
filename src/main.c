@@ -19,38 +19,21 @@
 
 int main(void) {
   Hash_Map hm;
-  Hash_Map child_hm;
-  Hash_Map users;
-  Hash_Map someone;
+  Hash_Map child;
 
   hashmap_init(&hm);
-  hashmap_init(&child_hm);
-  hashmap_init(&someone);
-  hashmap_init(&users);
+  hashmap_init(&child);
 
-  hashmap_array_init(&users);
+  //hashmap_set_value(&hm, "user", "test");
+  //hashmap_set_value(&hm, "password", "1111");
+  hashmap_set_value(&child, "data", "123");
 
-  hashmap_set_value(&hm, "user", "test");
-  hashmap_set_value(&hm, "password", "1111");
-  hashmap_set_child(&hm, "passport_info", &child_hm);
-  hashmap_set_child(&hm, "users", &users);
-  
-  hashmap_set_value(&child_hm, "series", "7777");
-  hashmap_set_value(&child_hm, "number", "000 000");
+  hashmap_set_child(&hm, "child", &child);
 
-  hashmap_set_value(&someone, "name", "Mr. X");
-
-  hashmap_array_push_value(&users, "myself");
-  hashmap_array_push_value(&users, "friend");
-  hashmap_array_push_child(&users, &someone);
-
-  // json_write_root(&hm);
+  //json_write_root(&hm);
   json_read_root(&hm);
 
   hashmap_free(&hm);
-  hashmap_free(&child_hm);
-  hashmap_free(&users);
-  hashmap_free(&someone);
 
   return 0;
 } 
