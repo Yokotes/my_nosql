@@ -8,8 +8,10 @@
 #include "../core/hashmap_array.h"
 
 void json_write_hashmap(Hash_Map *, FILE *);
+void json_parse_hashmap(char *, size_t *);
 
 // PRIVATE THINGS
+// TODO: Optimize whole PRIVATE SECTION;
 void json_write_array(Hash_Map *hm, FILE *file) {
   Entry entry;
 
@@ -59,21 +61,6 @@ void json_write_hashmap(Hash_Map *hm, FILE *file) {
   fputc('}', file);
 }
 
-// PUBLIC API
-void json_write_root(Hash_Map *root) {
-  FILE *data_file = fopen("./data.json", "w");
-  
-  if (data_file == NULL) {
-    printf("json_write: %s\n", strerror(errno));
-    exit(1);
-  }
-  
-  json_write_hashmap(root, data_file);
-
-  fclose(data_file);
-}
-
-// TODO: Complete read function;
 char *read_file_to_buffer(size_t *content_size) {
   FILE *file = fopen("./data.json", "r");
   char *buf;
@@ -112,16 +99,49 @@ char *read_file_to_buffer(size_t *content_size) {
 }
 
 void json_parse_array(char *data, size_t *pos) {
-  (void)data;
-  (void)pos;
+  bool is_parsing = false;
+  String_View item = {0};
 
-  printf("Array reached!");
-  exit(1);
+  while(data[*pos] != ']') {
+    switch(data[*pos]) {
+      case '\"':
+        (*pos)++;
+        
+        // Simple state machine;
+        if (!is_parsing) {
+          item.data = data + *pos;
+          is_parsing = true;
+        } else if (is_parsing) {
+          is_parsing = false;
+
+          printf(SV_Format",", SV_Args(item));
+
+          memset(&item, 0, sizeof(item));
+        }
+        
+        break;
+      case '{':
+        (*pos)++;
+
+        json_parse_hashmap(data, pos);
+        
+        printf("Hashmap,");
+
+        memset(&item, 0, sizeof(item));
+
+        break;
+      default:
+        if (is_parsing) item.count++;
+        
+        (*pos)++;
+    }
+  }
+
+  (*pos)++;
 }
 
-// TODO: Fix. Working only in first depth of hashmap;
 void json_parse_hashmap(char *data, size_t *pos) {
-  bool key_parsed = false, value_parsed = false, is_parsing = false;
+  bool key_parsed = false, is_parsing = false;
   String_View key = {0}, value = {0};
 
   while(data[*pos] != '}') {
@@ -130,55 +150,78 @@ void json_parse_hashmap(char *data, size_t *pos) {
         (*pos)++;
         
         // Simple state machine;
-        if (!key_parsed && !is_parsing) {
+        if (!key_parsed && !is_parsing) { // Starting key parsing;
           key.data = data + *pos;
           is_parsing = true;
-        } else if (!key_parsed && is_parsing) {
+        } else if (!key_parsed && is_parsing) { // Ending key parsing;
           is_parsing = false;
           key_parsed = true;
-        } else if (key_parsed && !is_parsing) {
+        } else if (key_parsed && !is_parsing) { // Starting value parsing;
           value.data = data + *pos;
           is_parsing = true;
-        } else if (key_parsed && is_parsing) {
+        } else if (key_parsed && is_parsing) { // Ending value parsing;
           is_parsing = false;
-          value_parsed = true;
+
+          printf(SV_Format":", SV_Args(key));
+          printf(SV_Format"\n", SV_Args(value));
+
+          key_parsed = false;
+
+          memset(&key, 0, sizeof(key));
+          memset(&value, 0, sizeof(value));
         }
 
         break;
       case '{':
         (*pos)++;
 
-        json_parse_hashmap(data+*pos, pos);
+        json_parse_hashmap(data, pos);
+        
+        printf(SV_Format":", SV_Args(key));
+        printf("Hashmap\n");
+
+        key_parsed = false;
+        memset(&key, 0, sizeof(key));
+
         break;
       case '[':
         (*pos)++;
 
-        json_parse_array(data+*pos, pos);
-        break;
-      case ',':
-        (*pos)++;
+        json_parse_array(data, pos);
 
         printf(SV_Format":", SV_Args(key));
-        printf(SV_Format"\n", SV_Args(value));
+        printf("Array\n");
 
         key_parsed = false;
-        value_parsed = false;
-
         memset(&key, 0, sizeof(key));
-        memset(&value, 0, sizeof(value));
+
         break;
       default:
         if (!key_parsed && is_parsing) key.count++;
-        else if (key_parsed && !value_parsed && is_parsing) value.count++;
+        else if (key_parsed && is_parsing) value.count++;
         
         (*pos)++;
         break;
     }
   }
-
-  printf(SV_Format":", SV_Args(key));
-  printf(SV_Format"\n", SV_Args(value));
+  
+  (*pos)++;
 }
+
+// PUBLIC API
+void json_write_root(Hash_Map *root) {
+  FILE *data_file = fopen("./data.json", "w");
+  
+  if (data_file == NULL) {
+    printf("json_write: %s\n", strerror(errno));
+    exit(1);
+  }
+  
+  json_write_hashmap(root, data_file);
+
+  fclose(data_file);
+}
+
 
 void json_read_root(Hash_Map *root) {
   char *buf = NULL;

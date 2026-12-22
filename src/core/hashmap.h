@@ -49,6 +49,7 @@ typedef struct Hash_Map_str{
   size_t stored;
   size_t capacity;
   bool is_array;
+  Hash_Map *next;
 } Hash_Map;
 
 void hashmap_init(Hash_Map *); 
