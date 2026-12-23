@@ -159,6 +159,16 @@ void hashmap_remove_entry(Hash_Map *hm, const char *key) {
 }
 
 void hashmap_free(Hash_Map *hm) {
+  Hash_Map *tmp;
+
+  while(hm->next != NULL) {
+    tmp = hm->next;
+    hm->next = tmp->next;
+
+    free(tmp->buckets);
+    free(tmp);
+  }
+
   free(hm->buckets);
 
   hm->capacity = 0;

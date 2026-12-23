@@ -3,12 +3,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include "../common/string_view.h"
 #include "../core/hashmap.h"
 #include "../core/hashmap_array.h"
 
 void json_write_hashmap(Hash_Map *, FILE *);
-void json_parse_hashmap(char *, size_t *);
+void json_parse_hashmap(Hash_Map *, char *, size_t *);
 
 // PRIVATE THINGS
 // TODO: Optimize whole PRIVATE SECTION;
@@ -98,9 +97,13 @@ char *read_file_to_buffer(size_t *content_size) {
   return buf;
 }
 
-void json_parse_array(char *data, size_t *pos) {
+void json_parse_array(Hash_Map *hm, char *data, size_t *pos) {
   bool is_parsing = false;
-  String_View item = {0};
+  char item[VALUE_SIZE], *ptr;
+  size_t parsed = 0;
+  Hash_Map *child;
+
+  memset(item, 0, VALUE_SIZE * sizeof(char));
 
   while(data[*pos] != ']') {
     switch(data[*pos]) {
@@ -109,29 +112,30 @@ void json_parse_array(char *data, size_t *pos) {
         
         // Simple state machine;
         if (!is_parsing) {
-          item.data = data + *pos;
+          ptr = data + *pos;
           is_parsing = true;
         } else if (is_parsing) {
+          strncpy(item, ptr, parsed);
+          hashmap_array_push_value(hm, item);
+
           is_parsing = false;
-
-          printf(SV_Format",", SV_Args(item));
-
-          memset(&item, 0, sizeof(item));
+          parsed = 0;
+          memset(item, 0, VALUE_SIZE * sizeof(char));
         }
         
         break;
       case '{':
         (*pos)++;
 
-        json_parse_hashmap(data, pos);
-        
-        printf("Hashmap,");
+        child = malloc(sizeof(Hash_Map));
+        hashmap_init(child);
 
-        memset(&item, 0, sizeof(item));
+        json_parse_hashmap(child, data, pos);
+        hashmap_array_push_child(hm, child);
 
         break;
       default:
-        if (is_parsing) item.count++;
+        if (is_parsing) parsed++;
         
         (*pos)++;
     }
@@ -140,9 +144,14 @@ void json_parse_array(char *data, size_t *pos) {
   (*pos)++;
 }
 
-void json_parse_hashmap(char *data, size_t *pos) {
+void json_parse_hashmap(Hash_Map *hm, char *data, size_t *pos) {
   bool key_parsed = false, is_parsing = false;
-  String_View key = {0}, value = {0};
+  char key[KEY_SIZE], value[VALUE_SIZE], *ptr;
+  size_t parsed = 0;
+  Hash_Map *child;
+
+  memset(key, 0, KEY_SIZE * sizeof(char));
+  memset(value, 0, VALUE_SIZE * sizeof(char));
 
   while(data[*pos] != '}') {
     switch(data[*pos]) {
@@ -151,55 +160,57 @@ void json_parse_hashmap(char *data, size_t *pos) {
         
         // Simple state machine;
         if (!key_parsed && !is_parsing) { // Starting key parsing;
-          key.data = data + *pos;
+          ptr = data + *pos;
           is_parsing = true;
         } else if (!key_parsed && is_parsing) { // Ending key parsing;
+          strncpy(key, ptr, parsed);
+
+          parsed = 0;
           is_parsing = false;
           key_parsed = true;
         } else if (key_parsed && !is_parsing) { // Starting value parsing;
-          value.data = data + *pos;
+          ptr = data + *pos;
           is_parsing = true;
         } else if (key_parsed && is_parsing) { // Ending value parsing;
+          strncpy(value, ptr, parsed);
+          hashmap_set_value(hm, key, value);
+
           is_parsing = false;
-
-          printf(SV_Format":", SV_Args(key));
-          printf(SV_Format"\n", SV_Args(value));
-
           key_parsed = false;
+          parsed = 0;
 
-          memset(&key, 0, sizeof(key));
-          memset(&value, 0, sizeof(value));
+          memset(key, 0, KEY_SIZE * sizeof(char));
+          memset(value, 0, VALUE_SIZE * sizeof(char));
         }
-
         break;
       case '{':
         (*pos)++;
 
-        json_parse_hashmap(data, pos);
-        
-        printf(SV_Format":", SV_Args(key));
-        printf("Hashmap\n");
+        child = malloc(sizeof(Hash_Map));
+        hashmap_init(child);
 
-        key_parsed = false;
-        memset(&key, 0, sizeof(key));
+        json_parse_hashmap(child, data, pos);
+        hashmap_set_child(hm, key, child);
+
+        memset(key, 0, KEY_SIZE * sizeof(char));
 
         break;
       case '[':
         (*pos)++;
 
-        json_parse_array(data, pos);
+        child = malloc(sizeof(Hash_Map));
+        hashmap_init(child);
+        hashmap_array_init(child);
 
-        printf(SV_Format":", SV_Args(key));
-        printf("Array\n");
+        json_parse_array(child, data, pos);
+        hashmap_set_child(hm, key, child);
 
-        key_parsed = false;
-        memset(&key, 0, sizeof(key));
+        memset(key, 0, KEY_SIZE * sizeof(char));
 
         break;
       default:
-        if (!key_parsed && is_parsing) key.count++;
-        else if (key_parsed && is_parsing) value.count++;
-        
+        if (is_parsing) parsed++;
+
         (*pos)++;
         break;
     }
@@ -227,13 +238,10 @@ void json_read_root(Hash_Map *root) {
   char *buf = NULL;
   size_t content_size, pos = 1;
   
-  (void) root;
-  
   buf = read_file_to_buffer(&content_size);
-
   printf("%s\n", buf);
 
-  json_parse_hashmap(buf, &pos);
+  json_parse_hashmap(root, buf, &pos);
 
   free(buf);
 }
