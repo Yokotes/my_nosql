@@ -239,7 +239,6 @@ void json_read_root(Hash_Map *root) {
   size_t content_size, pos = 1;
   
   buf = read_file_to_buffer(&content_size);
-  printf("%s\n", buf);
 
   json_parse_hashmap(root, buf, &pos);
 

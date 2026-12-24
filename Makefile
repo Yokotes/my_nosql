@@ -3,6 +3,7 @@ CFLAGS=-Wextra -Wall
 STD=--std=c99
 CORE_FILES=src/core/hash/murmur3.c src/core/hashmap.c src/core/hashmap_array.c
 FS_FILES=src/fs/json.c
+SERVER_FILES=src/server/server.c
 
 main: src/main.c
-	${CC} ${CFLAGS} ${STD} ${CORE_FILES} ${FS_FILES} src/main.c -o ./build/my_nosql 
+	${CC} ${CFLAGS} ${STD} ${CORE_FILES} ${FS_FILES} ${SERVER_FILES} src/main.c -o ./build/my_nosql 
